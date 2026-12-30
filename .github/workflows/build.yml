@@ -1,1 +1,25 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.7'}
+      - name: Montar o APK
+        run: |
+          unzip -o scary-toy-factory.zip -d projeto
+          cd projeto
+          A=app/src/main/assets
+          curl -fL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o $A/three.min.js
+          curl -fL https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js -o $A/peerjs.min.js
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/*.apk scary-toy-factory.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scary-toy-factory
+          path: projeto/scary-toy-factory.apk
 
